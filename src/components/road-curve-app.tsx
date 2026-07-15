@@ -2,7 +2,10 @@
 
 import { useState } from "react";
 
-import { HORIZONTAL_CURVE_FORMULA_VERSION } from "@/lib/horizontal-curve";
+import {
+  HORIZONTAL_CURVE_FORMULA_VERSION,
+  HORIZONTAL_CURVE_VERSION,
+} from "@/lib/horizontal-curve";
 import { VERTICAL_CURVE_FORMULA_VERSION } from "@/lib/vertical-curve";
 import { HorizontalCurveWorkbench } from "./horizontal-curve-workbench";
 import { VerticalCurveWorkbench } from "./vertical-curve-workbench";
@@ -22,7 +25,7 @@ const MODULE_COPY = {
     eyebrow: "道路勘测设计 · 平面线形计算",
     title: "道路平曲线计算器",
     description: "对称缓和曲线 · 五个主点 · 桩号闭合检查",
-    version: "HC 1.0.0",
+    version: `HC ${HORIZONTAL_CURVE_VERSION}`,
     versionDetail: HORIZONTAL_CURVE_FORMULA_VERSION,
     reference: "依据平曲线课件公式与用户提供的 Excel 标准案例校核",
   },

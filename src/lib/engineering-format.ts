@@ -4,6 +4,17 @@ export function assertFinite(label: string, value: number) {
   }
 }
 
+export function parseNumericInput(label: string, value: string): number {
+  if (value.trim() === "") {
+    throw new Error(`${label}必须是有效数字`);
+  }
+  const number = Number(value);
+  if (!Number.isFinite(number)) {
+    throw new Error(`${label}必须是有效数字`);
+  }
+  return number;
+}
+
 export function formatDecimal(value: number, fractionDigits: number): string {
   assertFinite("数值", value);
   if (!Number.isInteger(fractionDigits) || fractionDigits < 0 || fractionDigits > 10) {

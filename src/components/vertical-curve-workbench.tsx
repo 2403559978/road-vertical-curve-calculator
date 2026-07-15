@@ -19,6 +19,7 @@ import {
   type VerticalCurveInput,
   type VerticalCurveResult,
 } from "@/lib/vertical-curve";
+import { parseNumericInput } from "@/lib/engineering-format";
 import { VerticalCurveChart } from "./vertical-curve-chart";
 
 type Mode = "forward" | "inverse";
@@ -56,17 +57,6 @@ const EXAMPLE_310: FormState = {
   midpointElevationMax: "781.92",
 };
 
-function parseNumeric(label: string, value: string) {
-  if (value.trim() === "") {
-    throw new Error(`${label}必须是有效数字`);
-  }
-  const number = Number(value);
-  if (!Number.isFinite(number)) {
-    throw new Error(`${label}必须是有效数字`);
-  }
-  return number;
-}
-
 function formatSignedDecimal(value: number, fractionDigits: number) {
   const formatted = formatDecimal(value, fractionDigits);
   return formatted.startsWith("-") ? formatted : `+${formatted}`;
@@ -84,22 +74,22 @@ function inputFromForm(form: FormState, radiusOverride?: number): VerticalCurveI
   const stations = [...new Set(parsedStations)];
 
   return {
-    radius: radiusOverride ?? parseNumeric("竖曲线半径", form.radius),
-    gradeInPercent: parseNumeric("前坡", form.gradeInPercent),
-    gradeOutPercent: parseNumeric("后坡", form.gradeOutPercent),
+    radius: radiusOverride ?? parseNumericInput("竖曲线半径", form.radius),
+    gradeInPercent: parseNumericInput("前坡", form.gradeInPercent),
+    gradeOutPercent: parseNumericInput("后坡", form.gradeOutPercent),
     pviStation: parseStation(form.pviStation),
-    pviElevation: parseNumeric("变坡点高程", form.pviElevation),
+    pviElevation: parseNumericInput("变坡点高程", form.pviElevation),
     stations,
   };
 }
 
 function radiusConstraintFromForm(form: FormState) {
   return {
-    gradeInPercent: parseNumeric("前坡", form.gradeInPercent),
-    gradeOutPercent: parseNumeric("后坡", form.gradeOutPercent),
-    pviElevation: parseNumeric("变坡点高程", form.pviElevation),
-    midpointElevationMin: parseNumeric("中点最低高程", form.midpointElevationMin),
-    midpointElevationMax: parseNumeric("中点最高高程", form.midpointElevationMax),
+    gradeInPercent: parseNumericInput("前坡", form.gradeInPercent),
+    gradeOutPercent: parseNumericInput("后坡", form.gradeOutPercent),
+    pviElevation: parseNumericInput("变坡点高程", form.pviElevation),
+    midpointElevationMin: parseNumericInput("中点最低高程", form.midpointElevationMin),
+    midpointElevationMax: parseNumericInput("中点最高高程", form.midpointElevationMax),
   };
 }
 

@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { formatDecimal, formatStation, parseStation } from "./engineering-format";
+import {
+  formatDecimal,
+  formatStation,
+  parseNumericInput,
+  parseStation,
+} from "./engineering-format";
 
 describe("engineering formatting", () => {
   it("parses equivalent road station notations", () => {
@@ -22,5 +27,10 @@ describe("engineering formatting", () => {
   it("rounds textbook half values away from zero", () => {
     expect(formatDecimal(780.4425, 3)).toBe("780.443");
     expect(formatDecimal(-0.4425, 3)).toBe("-0.443");
+  });
+
+  it("parses finite form numbers and rejects blank values", () => {
+    expect(parseNumericInput("半径", "250.5")).toBe(250.5);
+    expect(() => parseNumericInput("半径", " ")).toThrow("半径必须是有效数字");
   });
 });

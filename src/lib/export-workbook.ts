@@ -5,57 +5,18 @@ import {
   type VerticalCurveInput,
   type VerticalCurveResult,
 } from "./vertical-curve";
+import {
+  downloadWorkbook,
+  styleWorkbookHeader as styleHeader,
+  styleWorkbookSheet as styleSheet,
+  styleWorkbookTitle as styleTitle,
+  WORKBOOK_BLUE as blue,
+  WORKBOOK_TEAL as teal,
+} from "./workbook-format";
 
 export interface VerticalCurveWorkbookData {
   input: VerticalCurveInput;
   result: VerticalCurveResult;
-}
-
-const navy = "0F172A";
-const blue = "0369A1";
-const teal = "0F766E";
-const border = "C8D4DC";
-
-function styleSheet(sheet: ExcelJS.Worksheet, widths: number[]) {
-  sheet.views = [{ state: "frozen", ySplit: 2 }];
-  sheet.columns = widths.map((width) => ({ width }));
-  sheet.eachRow((row) => {
-    row.alignment = { vertical: "middle" };
-    row.eachCell((cell) => {
-      cell.font = { name: "Microsoft YaHei", size: 10, color: { argb: navy } };
-      cell.border = {
-        bottom: { style: "hair", color: { argb: border } },
-      };
-    });
-  });
-  sheet.pageSetup = {
-    paperSize: 9,
-    orientation: "portrait",
-    fitToPage: true,
-    fitToWidth: 1,
-    fitToHeight: 0,
-    margins: { left: 0.3, right: 0.3, top: 0.5, bottom: 0.5, header: 0.2, footer: 0.2 },
-  };
-}
-
-function styleTitle(sheet: ExcelJS.Worksheet, range: string) {
-  sheet.mergeCells(range);
-  const startCell = range.split(":")[0];
-  const title = sheet.getCell(startCell);
-  title.font = { name: "Microsoft YaHei", size: 18, bold: true, color: { argb: "FFFFFF" } };
-  title.fill = { type: "pattern", pattern: "solid", fgColor: { argb: navy } };
-  title.alignment = { vertical: "middle", horizontal: "left" };
-  const titleRow = Number(startCell.match(/\d+/)?.[0] ?? 1);
-  sheet.getRow(titleRow).height = 32;
-}
-
-function styleHeader(row: ExcelJS.Row) {
-  row.height = 24;
-  row.eachCell((cell) => {
-    cell.font = { name: "Microsoft YaHei", size: 10, bold: true, color: { argb: "FFFFFF" } };
-    cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: blue } };
-    cell.alignment = { vertical: "middle", horizontal: "center" };
-  });
 }
 
 export function buildVerticalCurveWorkbook({
@@ -128,19 +89,8 @@ export function buildVerticalCurveWorkbook({
 
 export async function downloadVerticalCurveWorkbook(data: VerticalCurveWorkbookData) {
   const workbook = buildVerticalCurveWorkbook(data);
-  const buffer = await workbook.xlsx.writeBuffer();
-  const blob = new Blob([buffer], {
-    type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-  });
-  const url = URL.createObjectURL(blob);
-  const anchor = document.createElement("a");
-  anchor.href = url;
-  anchor.download = `竖曲线计算书_${formatStation(data.input.pviStation)}.xlsx`;
-  document.body.append(anchor);
-  try {
-    anchor.click();
-  } finally {
-    anchor.remove();
-    window.setTimeout(() => URL.revokeObjectURL(url), 0);
-  }
+  await downloadWorkbook(
+    workbook,
+    `竖曲线计算书_${formatStation(data.input.pviStation)}.xlsx`,
+  );
 }

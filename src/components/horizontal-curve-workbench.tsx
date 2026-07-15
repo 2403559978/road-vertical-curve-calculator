@@ -13,10 +13,12 @@ import {
 import {
   formatDecimal,
   formatStation,
+  parseNumericInput,
   parseStation,
 } from "@/lib/engineering-format";
 import {
   calculateHorizontalCurve,
+  HORIZONTAL_CURVE_CLOSURE_TOLERANCE,
   HORIZONTAL_CURVE_EXAMPLE,
   type HorizontalCurveInput,
   type HorizontalCurveResult,
@@ -33,33 +35,22 @@ interface FormState {
 }
 
 const EXAMPLE_FORM: FormState = {
-  intersectionStation: "K1+168.58",
-  radius: "250",
-  transitionLength: "70",
-  angleDegrees: "30",
-  angleMinutes: "28",
-  angleSeconds: "0",
+  intersectionStation: formatStation(HORIZONTAL_CURVE_EXAMPLE.intersectionStation),
+  radius: String(HORIZONTAL_CURVE_EXAMPLE.radius),
+  transitionLength: String(HORIZONTAL_CURVE_EXAMPLE.transitionLength),
+  angleDegrees: String(HORIZONTAL_CURVE_EXAMPLE.angleDegrees),
+  angleMinutes: String(HORIZONTAL_CURVE_EXAMPLE.angleMinutes),
+  angleSeconds: String(HORIZONTAL_CURVE_EXAMPLE.angleSeconds),
 };
-
-function parseNumeric(label: string, value: string) {
-  if (value.trim() === "") {
-    throw new Error(`${label}必须是有效数字`);
-  }
-  const number = Number(value);
-  if (!Number.isFinite(number)) {
-    throw new Error(`${label}必须是有效数字`);
-  }
-  return number;
-}
 
 function inputFromForm(form: FormState): HorizontalCurveInput {
   return {
     intersectionStation: parseStation(form.intersectionStation),
-    radius: parseNumeric("圆曲线半径", form.radius),
-    transitionLength: parseNumeric("缓和曲线长度", form.transitionLength),
-    angleDegrees: parseNumeric("转角度", form.angleDegrees),
-    angleMinutes: parseNumeric("转角分", form.angleMinutes),
-    angleSeconds: parseNumeric("转角秒", form.angleSeconds),
+    radius: parseNumericInput("圆曲线半径", form.radius),
+    transitionLength: parseNumericInput("缓和曲线长度", form.transitionLength),
+    angleDegrees: parseNumericInput("转角度", form.angleDegrees),
+    angleMinutes: parseNumericInput("转角分", form.angleMinutes),
+    angleSeconds: parseNumericInput("转角秒", form.angleSeconds),
   };
 }
 
@@ -74,12 +65,12 @@ export function HorizontalCurveWorkbench() {
   const [calculationError, setCalculationError] = useState("");
   const [exportError, setExportError] = useState("");
   const [exporting, setExporting] = useState(false);
-  const [isDirty, setIsDirty] = useState(false);
 
   function updateField(field: keyof FormState, value: string) {
     setForm((current) => ({ ...current, [field]: value }));
-    setIsDirty(true);
+    setCalculation(null);
     setCalculationError("");
+    setExportError("");
   }
 
   function runCalculation(nextForm = form) {
@@ -89,11 +80,9 @@ export function HorizontalCurveWorkbench() {
       setCalculation({ input, result });
       setCalculationError("");
       setExportError("");
-      setIsDirty(false);
     } catch (caught) {
       setCalculation(null);
       setCalculationError(caught instanceof Error ? caught.message : "计算失败，请检查输入");
-      setIsDirty(true);
     }
   }
 
@@ -114,12 +103,11 @@ export function HorizontalCurveWorkbench() {
     setCalculation(null);
     setCalculationError("");
     setExportError("");
-    setIsDirty(true);
   }
 
   async function exportWorkbook() {
-    if (!calculation || isDirty) {
-      setExportError("输入已改变，请先重新计算再导出 Excel");
+    if (!calculation) {
+      setExportError("请先完成一次有效计算再导出 Excel");
       return;
     }
     try {
@@ -387,7 +375,7 @@ function HorizontalClosures({ result }: { result: HorizontalCurveResult }) {
       </div>
       <div className="closure-grid">
         {result.closures.map((closure) => {
-          const passed = Math.abs(closure.error) <= 1e-9;
+          const passed = Math.abs(closure.error) <= HORIZONTAL_CURVE_CLOSURE_TOLERANCE;
           return (
             <div key={closure.label}>
               <span>{closure.label}</span>

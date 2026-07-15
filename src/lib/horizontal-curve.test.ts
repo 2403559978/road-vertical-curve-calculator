@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   calculateHorizontalCurve,
+  HORIZONTAL_CURVE_CLOSURE_TOLERANCE,
   HORIZONTAL_CURVE_EXAMPLE,
 } from "./horizontal-curve";
 
@@ -31,7 +32,11 @@ describe("calculateHorizontalCurve", () => {
     const result = calculateHorizontalCurve(HORIZONTAL_CURVE_EXAMPLE);
 
     expect(result.closures).toHaveLength(4);
-    expect(result.closures.every(({ error }) => Math.abs(error) < 1e-9)).toBe(true);
+    expect(
+      result.closures.every(
+        ({ error }) => Math.abs(error) <= HORIZONTAL_CURVE_CLOSURE_TOLERANCE,
+      ),
+    ).toBe(true);
   });
 
   it("rejects non-positive radius and transition length", () => {

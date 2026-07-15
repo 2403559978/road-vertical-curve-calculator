@@ -1,7 +1,9 @@
 import { assertFinite } from "./engineering-format";
 
+export const HORIZONTAL_CURVE_VERSION = "1.0.0" as const;
 export const HORIZONTAL_CURVE_FORMULA_VERSION =
-  "horizontal-curve-symmetric-v1.0.0" as const;
+  `horizontal-curve-symmetric-v${HORIZONTAL_CURVE_VERSION}` as const;
+export const HORIZONTAL_CURVE_CLOSURE_TOLERANCE = 1e-9;
 
 export interface HorizontalCurveInput {
   intersectionStation: number;
