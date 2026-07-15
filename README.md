@@ -27,6 +27,12 @@ pnpm lint
 pnpm build
 ```
 
+## GitHub Pages 公开发布
+
+仓库包含 `.github/workflows/deploy-pages.yml`。代码推送到 GitHub 公开仓库的 `main` 分支后，GitHub Actions 会运行 `pnpm build:pages`，将 `out/` 中的静态网站发布到 GitHub Pages。
+
+首次发布时，在仓库的 `Settings → Pages` 中将 `Source` 设为 `GitHub Actions`。之后每次推送到 `main` 都会自动更新公开网站。
+
 ## 主要目录
 
 - `src/lib/vertical-curve.ts`：无界面依赖的确定性计算核心。

@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
-import { headers } from "next/headers";
 import "./globals.css";
 
-export async function generateMetadata(): Promise<Metadata> {
-  const requestHeaders = await headers();
-  const host = requestHeaders.get("x-forwarded-host") ?? requestHeaders.get("host");
-  const protocol = requestHeaders.get("x-forwarded-proto") ?? "https";
-  const origin = host ? `${protocol}://${host}` : "http://localhost:3000";
+export function generateMetadata(): Metadata {
+  const [owner, repository] = process.env.GITHUB_REPOSITORY?.split("/") ?? [];
+  const origin =
+    process.env.GITHUB_ACTIONS === "true" && owner && repository
+      ? `https://${owner}.github.io/${repository}`
+      : "https://road-vertical-curve-calculator.stevelee0220.chatgpt.site";
   const title = "道路竖曲线计算器";
   const description = "支持凸形、凹形竖曲线正算与半径反算的道路勘测设计教学计算工具。";
 

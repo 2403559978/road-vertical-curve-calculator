@@ -6,7 +6,11 @@ interface ExecutionContext {
 }
 
 const worker = {
-  fetch(request: Request, env: unknown, ctx: ExecutionContext): Promise<Response> {
+  fetch(
+    request: Request,
+    env: Parameters<typeof handler.fetch>[1],
+    ctx: ExecutionContext,
+  ): Promise<Response> {
     return handler.fetch(request, env, ctx);
   },
 };
