@@ -22,7 +22,7 @@ describe("RoadCurveApp", () => {
     expect(
       screen.getByRole("heading", { name: "道路平曲线计算器" }),
     ).toBeInTheDocument();
-    expect(screen.getByText("horizontal-curve-symmetric-v1.0.0")).toBeInTheDocument();
+    expect(screen.getByText("HC 1.0.0")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "平曲线计算" })).toHaveAttribute(
       "aria-pressed",
       "true",

@@ -15,13 +15,15 @@ const MODULE_COPY = {
     title: "道路竖曲线计算器",
     description: "确定性公式 · 单位校核 · 完整计算过程",
     version: `VC ${VERTICAL_CURVE_FORMULA_VERSION}`,
+    versionDetail: VERTICAL_CURVE_FORMULA_VERSION,
     reference: "依据《道路勘测设计》第三章例 3-10、3-11 校核",
   },
   horizontal: {
     eyebrow: "道路勘测设计 · 平面线形计算",
     title: "道路平曲线计算器",
     description: "对称缓和曲线 · 五个主点 · 桩号闭合检查",
-    version: HORIZONTAL_CURVE_FORMULA_VERSION,
+    version: "HC 1.0.0",
+    versionDetail: HORIZONTAL_CURVE_FORMULA_VERSION,
     reference: "依据平曲线课件公式与用户提供的 Excel 标准案例校核",
   },
 } as const;
@@ -41,7 +43,7 @@ export function RoadCurveApp() {
         </div>
         <div className="header-reference">
           <span>公式版本</span>
-          <strong>{copy.version}</strong>
+          <strong title={copy.versionDetail}>{copy.version}</strong>
         </div>
       </header>
 
